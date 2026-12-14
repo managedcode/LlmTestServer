@@ -10,6 +10,16 @@ builder.AddChatScenario("weather", scenario => scenario
 
 `CallsTools(...)` configures multiple calls in one response. Each call carries its ID, function name and JSON arguments. Tool declarations and arguments flow through provider adapters into typed provider-neutral records. Assistant tool calls and tool results remain in conversation history, exact scenario matching, diagnostic retention, token accounting and prompt-cache identity. `LlmTestServerChatClient` maps `AIFunctionDeclaration`, tool modes, `FunctionCallContent`, `FunctionResultContent`, and `ChatResponseFormatJson`; it works with the standard `UseFunctionInvocation()` middleware.
 
+## Hosted tool search
+
+The OpenAI Responses endpoint accepts the MEAI `HostedToolSearchTool` declaration with
+`defer_loading` on functions for the configured GPT-5.4 and GPT-5.5 families. Azure v1 also accepts
+configured deployment aliases. Use `CallsTool` to script the selected function, then return its result
+through normal function invocation. The fixture controls the selection. This supports
+[hosted search declarations](https://developers.openai.com/api/docs/guides/tools-tool-search/)
+and excludes client-executed search, namespaces and remote MCP servers. Invalid declarations return 400
+without consuming a scripted step.
+
 ## Supported contracts
 
 | Provider operation | Tool declaration / result | Structured output | Official reference |

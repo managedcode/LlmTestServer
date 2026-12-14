@@ -168,6 +168,7 @@ public sealed record OpenAiOutputTokensDetails
 
 public sealed record OpenAiResponseTool
 {
+    [JsonPropertyName("defer_loading")][JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? DeferLoading { get; init; }
     [JsonPropertyName("search_context_size")][JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? SearchContextSize { get; init; }
     [JsonPropertyName("user_location")][JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public OpenAiWebSearchLocation? UserLocation { get; init; }
     [JsonPropertyName("filters")][JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public JsonElement? Filters { get; init; }

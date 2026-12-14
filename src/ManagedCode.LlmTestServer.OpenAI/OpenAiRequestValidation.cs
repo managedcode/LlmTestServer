@@ -1,4 +1,5 @@
 using System.Text.Json;
+using ManagedCode.LlmTestServer.Models;
 using ManagedCode.LlmTestServer.Providers;
 using static ManagedCode.LlmTestServer.ProviderValidation.LlmTestServerJsonValidation;
 
@@ -32,8 +33,31 @@ public static class OpenAiRequestValidation
         {
             throw new JsonException("Use tools and tool_choice.");
         }
+        var search = false;
+        var deferred = false;
         foreach (var tool in OptionalArray(body, "tools"))
         {
+            if (tool.GetProperty("type").GetString() == "tool_search")
+            {
+                if (search || !nativeTools || (!azureDeployment && body.GetProperty("model").GetString() is not
+                    (LlmTestServerKnownModelIds.Gpt54 or LlmTestServerKnownModelIds.Gpt54Mini or
+                    LlmTestServerKnownModelIds.Gpt54Nano or LlmTestServerKnownModelIds.Gpt54Pro or
+                    LlmTestServerKnownModelIds.Gpt55 or LlmTestServerKnownModelIds.Gpt55Pro)))
+                {
+                    throw new JsonException("Hosted tool search requires one supported Responses declaration.");
+                }
+                OpenAiNativeWebSearchValidation.Fields(tool, "type");
+                search = true;
+                continue;
+            }
+            if (tool.TryGetProperty("defer_loading", out var defer))
+            {
+                if (!nativeTools || tool.GetProperty("type").GetString() != "function")
+                {
+                    throw new JsonException("Only Responses functions support deferred loading here.");
+                }
+                deferred |= defer.GetBoolean();
+            }
             if (nativeTools && OpenAiNativeWebSearchValidation.IsNativeToolType(tool.GetProperty("type").GetString()))
             {
                 if (tool.GetProperty("type").GetString() == OpenAiNativeWebSearchValidation._toolType)
@@ -45,6 +69,7 @@ public static class OpenAiRequestValidation
             var function = responses ? tool : tool.GetProperty("function");
             Name(function); OptionalSchema(function, "parameters");
         }
+        if (deferred && !search) { throw new JsonException("Deferred functions require tool_search."); }
         if (body.TryGetProperty("tool_choice", out var choice))
         {
             if (choice.ValueKind == JsonValueKind.Object)
