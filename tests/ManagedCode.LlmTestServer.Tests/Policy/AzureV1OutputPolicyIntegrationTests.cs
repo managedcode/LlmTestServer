@@ -109,7 +109,7 @@ public sealed partial class OutputDispositionIntegrationTests
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(60));
         if (streaming)
         {
-            await foreach (var update in sdk.CreateResponseStreamingAsync(options, deadline.Token))
+            await foreach (var update in await sdk.CreateResponseStreamingAsync(options, deadline.Token))
             {
                 if (update is StreamingResponseOutputTextDeltaUpdate text) { deltas.Append(text.Delta); }
                 if (update is StreamingResponseRefusalDeltaUpdate refusal) { refusals.Append(refusal.Delta); }

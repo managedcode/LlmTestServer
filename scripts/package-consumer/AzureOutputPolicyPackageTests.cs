@@ -99,7 +99,7 @@ public sealed class AzureOutputPolicyPackageTests
             var sdk = new ResponsesClient(new ApiKeyCredential(_key), new ResponsesClientOptions
             { Endpoint = new Uri(http.BaseAddress!, prefix + "/openai/v1/"), Transport = new HttpClientPipelineTransport(http), RetryPolicy = new ClientRetryPolicy(0) });
             ResponseResult? final = null;
-            await foreach (var update in sdk.CreateResponseStreamingAsync(new CreateResponseOptions
+            await foreach (var update in await sdk.CreateResponseStreamingAsync(new CreateResponseOptions
             { Model = _model, StreamingEnabled = true, StoredOutputEnabled = false, InputItems = { ResponseItem.CreateUserMessageItem("policy") } }, deadline.Token))
             {
                 if (update is StreamingResponseOutputTextDeltaUpdate delta) { text.Append(delta.Delta); }

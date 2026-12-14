@@ -74,7 +74,7 @@ public sealed class OutputDispositionPackageTests
         else if (responses is not null)
         {
             var text = new StringBuilder(); ResponseResult? final = null;
-            await foreach (var update in responses.CreateResponseStreamingAsync(new CreateResponseOptions
+            await foreach (var update in await responses.CreateResponseStreamingAsync(new CreateResponseOptions
             { Model = model, StreamingEnabled = true, StoredOutputEnabled = false, InputItems = { ResponseItem.CreateUserMessageItem("policy") } }, cancellationToken))
             {
                 if (update is StreamingResponseOutputTextDeltaUpdate delta) { text.Append(delta.Delta); }

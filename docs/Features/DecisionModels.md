@@ -91,7 +91,13 @@ leaves the shared HTTP client owned by its caller. It does not download remote U
 
 ### OpenAI Decisions
 
-OpenAI uses `input` and an ordered question array. Predicate questions return one probability; boolean choices can carry separate true/false descriptions. Choice values are typed strings or booleans. Score `levels` use ordered string labels and optional descriptions; responses retain the zero-based level index and original label.
+The [Decisions API](https://developers.openai.com/api/reference/resources/decisions/methods/create/)
+also accepts structured messages. The official MEAI adapter sends object state as
+`input_json` data and question instructions as ordered parts. The server validates
+these alongside the original string inputs. Structured fixture matching uses
+the serialized message array, including its content and role.
+
+OpenAI uses `input` and an ordered array of 1–400 questions. Predicate questions return one probability; boolean choices can carry separate true/false descriptions. Choice values are typed strings or booleans. Score `levels` use ordered string labels and optional descriptions; responses retain the zero-based level index and original label.
 
 ```json
 {

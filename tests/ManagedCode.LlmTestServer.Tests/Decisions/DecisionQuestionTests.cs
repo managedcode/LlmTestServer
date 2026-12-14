@@ -67,14 +67,17 @@ public sealed class DecisionQuestionTests
     }
 
     [Test]
-    public async Task OpenAiQuestions_LeaveUndocumentedCountToFixtureMatchingAsync()
+    [Arguments(0)]
+    [Arguments(OpenAiDecisionMapper.MaxQuestions + 1)]
+    public async Task OpenAiQuestions_RejectCountsOutsideDocumentedBoundsAsync(int count)
     {
-        var scenario = DecisionEndpointTests.Scenario("gpt-6-luna"); scenario.Answers.Clear();
-        var body = DecisionEndpointTests.Body("gpt-6-luna"); body["questions"] = new JsonArray();
-        using var host = await LlmTestServerTestHost.StartAsync(builder => builder.AddOpenAiDecisionModel("gpt-6-luna").AddDecisionScenario(scenario));
-        using var client = host.GetTestClient(); using var response = await client.PostAsJsonAsync(DecisionEndpointTests.PathFor("gpt-6-luna"), body);
-        response.EnsureSuccessStatusCode();
-        await Assert.That((await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("answers").GetArrayLength()).IsEqualTo(0);
+        var body = DecisionEndpointTests.Body("gpt-6-luna");
+        var predicate = body["questions"]![0]!;
+        body["questions"] = new JsonArray(Enumerable.Range(0, count).Select(_ => predicate.DeepClone()).ToArray());
+        using var host = await LlmTestServerTestHost.StartAsync();
+        using var client = host.GetTestClient();
+        using var response = await client.PostAsJsonAsync(DecisionEndpointTests.PathFor("gpt-6-luna"), body);
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
     }
 
     [Test]

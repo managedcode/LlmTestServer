@@ -74,7 +74,7 @@ public sealed class NativePackageTests
         streamingOptions.StoredOutputEnabled = false;
         streamingOptions.StreamingEnabled = true;
         var updates = new List<StreamingResponseUpdate>();
-        await foreach (var update in mixedSdk.CreateResponseStreamingAsync(streamingOptions, cancellationToken: cancellationToken))
+        await foreach (var update in await mixedSdk.CreateResponseStreamingAsync(streamingOptions, cancellationToken: cancellationToken))
         { updates.Add(update); }
         Require(updates.Select(update => update.SequenceNumber).SequenceEqual(Enumerable.Range(0, updates.Count)),
             "Native stream sequence numbers must be contiguous.");

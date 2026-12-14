@@ -57,7 +57,7 @@ public sealed partial class NativeWebSearchIntegrationTests
         {
             options.StreamingEnabled = true;
             var updates = new List<StreamingResponseUpdate>();
-            await foreach (var update in Sdk(http).CreateResponseStreamingAsync(options)) { updates.Add(update); }
+            await foreach (var update in await Sdk(http).CreateResponseStreamingAsync(options)) { updates.Add(update); }
             result = updates.OfType<StreamingResponseCompletedUpdate>().Single().Response;
             await Assert.That(updates.OfType<StreamingResponseWebSearchCallCompletedUpdate>().Single().OutputIndex).IsEqualTo(1);
             await Assert.That(updates.OfType<StreamingResponseFunctionCallArgumentsDeltaUpdate>().Count()).IsEqualTo(1);

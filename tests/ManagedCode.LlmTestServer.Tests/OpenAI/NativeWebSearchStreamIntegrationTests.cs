@@ -22,7 +22,7 @@ public sealed partial class NativeWebSearchIntegrationTests
         var text = new StringBuilder();
         var options = Options();
         options.StreamingEnabled = true;
-        await foreach (var update in Sdk(http).CreateResponseStreamingAsync(options))
+        await foreach (var update in await Sdk(http).CreateResponseStreamingAsync(options))
         {
             updates.Add(update);
             if (update is StreamingResponseOutputTextDeltaUpdate delta) { text.Append(delta.Delta); }

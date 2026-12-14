@@ -16,7 +16,7 @@ public sealed class DecisionInputTests
     [Arguments("[{\"role\":\"user\",\"content\":false}]")]
     [Arguments("[{\"role\":\"user\",\"content\":[{\"type\":\"input_audio\"}]}]")]
     [Arguments("[{\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":false}]}]")]
-    [Arguments("[{\"role\":\"user\",\"content\":[{\"type\":\"input_image\",\"image_url\":\"https://example.com/image.png\"}]}]")]
+    [Arguments("[{\"role\":\"user\",\"content\":[{\"type\":\"input_image\",\"image_url\":\"file:///image.png\"}]}]")]
     [Arguments("[{\"role\":\"user\",\"content\":[{\"type\":\"input_image\",\"image_url\":\"data:image/png;base64,!!!!\"}]}]")]
     [Arguments("[{\"role\":\"user\",\"content\":[{\"type\":\"input_image\",\"image_url\":\"data:image/png;base64,YQ==\",\"detail\":\"other\"}]}]")]
     public async Task OpenAiDecisionInput_RejectsUnsupportedMessageAndImageShapesAsync(string input)

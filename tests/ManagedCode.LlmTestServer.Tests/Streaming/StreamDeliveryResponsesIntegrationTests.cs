@@ -27,7 +27,7 @@ public sealed partial class StreamDeliveryIntegrationTests
                 Exception? failure = null;
                 try
                 {
-                    await foreach (var update in sdk.CreateResponseStreamingAsync(new CreateResponseOptions
+                    await foreach (var update in await sdk.CreateResponseStreamingAsync(new CreateResponseOptions
                     { Model = LlmTestServerKnownModelIds.Gpt41Mini, StreamingEnabled = true, StoredOutputEnabled = false, InputItems = { ResponseItem.CreateUserMessageItem("stream") } }, token))
                     {
                         if (update is StreamingResponseOutputTextDeltaUpdate delta)

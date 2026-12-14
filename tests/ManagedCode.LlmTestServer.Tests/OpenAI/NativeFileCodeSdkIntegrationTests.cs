@@ -51,7 +51,7 @@ public sealed partial class NativeFileCodeIntegrationTests
         await control.ConfigureAsync(Configuration(code));
         var options = Options(code); options.StreamingEnabled = true;
         var updates = new List<StreamingResponseUpdate>();
-        await foreach (var update in Sdk(http).CreateResponseStreamingAsync(options)) { updates.Add(update); }
+        await foreach (var update in await Sdk(http).CreateResponseStreamingAsync(options)) { updates.Add(update); }
         await Assert.That(updates.Select(update => update.SequenceNumber).SequenceEqual(Enumerable.Range(0, updates.Count))).IsTrue();
         if (code)
         {

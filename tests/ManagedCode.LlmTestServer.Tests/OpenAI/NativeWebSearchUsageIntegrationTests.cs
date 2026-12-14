@@ -69,7 +69,7 @@ public sealed partial class NativeWebSearchIntegrationTests
         ResponseResult? result = null;
         if (streaming)
         {
-            await foreach (var update in sdk.CreateResponseStreamingAsync(options))
+            await foreach (var update in await sdk.CreateResponseStreamingAsync(options))
             {
                 if (update is StreamingResponseCompletedUpdate completed) { result = completed.Response; }
             }

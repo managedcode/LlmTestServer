@@ -20,7 +20,14 @@ public sealed record OpenAiDecisionQuestion
 {
     [JsonPropertyName("type")] public string Type { get; init; } = string.Empty;
     [JsonPropertyName("name")][JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Name { get; init; }
-    [JsonPropertyName("instructions")] public string Instructions { get; init; } = string.Empty;
+    [JsonPropertyName("instructions")] public JsonElement InstructionContent { get; init; } = JsonSerializer.SerializeToElement(string.Empty);
+
+    [JsonIgnore]
+    public string Instructions
+    {
+        get => InstructionContent.ValueKind == JsonValueKind.String ? InstructionContent.GetString()! : InstructionContent.GetRawText();
+        init => InstructionContent = JsonSerializer.SerializeToElement(value);
+    }
     [JsonPropertyName("choices")] public List<OpenAiDecisionOption> Choices { get; init; } = [];
     [JsonPropertyName("levels")] public List<OpenAiDecisionLevel> Levels { get; init; } = [];
 }

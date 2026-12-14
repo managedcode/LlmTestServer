@@ -44,7 +44,7 @@ public sealed class NativeFileCodePackageTests
             var streamOptions = Options(code);
             streamOptions.StreamingEnabled = true;
             var updates = new List<StreamingResponseUpdate>();
-            await foreach (var update in sdk.CreateResponseStreamingAsync(streamOptions, cancellationToken: cancellationToken))
+            await foreach (var update in await sdk.CreateResponseStreamingAsync(streamOptions, cancellationToken: cancellationToken))
             { updates.Add(update); }
             Require(updates.Select(update => update.SequenceNumber).SequenceEqual(Enumerable.Range(0, updates.Count)),
                 "Installed file/code streaming must preserve contiguous event sequence numbers.");

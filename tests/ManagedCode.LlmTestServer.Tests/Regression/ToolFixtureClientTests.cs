@@ -125,7 +125,7 @@ public sealed class ToolFixtureClientTests
         await Assert.That(call.FunctionArguments.ToString()).IsEqualTo("{}");
         options.StreamingEnabled = true;
         var arguments = new System.Text.StringBuilder();
-        await foreach (var update in client.CreateResponseStreamingAsync(options))
+        await foreach (var update in await client.CreateResponseStreamingAsync(options))
         {
             if (update is global::OpenAI.Responses.StreamingResponseFunctionCallArgumentsDeltaUpdate delta)
             {

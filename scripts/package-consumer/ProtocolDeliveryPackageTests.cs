@@ -55,7 +55,7 @@ public sealed class ProtocolDeliveryPackageTests
         var terminal = false;
         if (responses is not null)
         {
-            await foreach (var update in responses.CreateResponseStreamingAsync(new CreateResponseOptions
+            await foreach (var update in await responses.CreateResponseStreamingAsync(new CreateResponseOptions
             { Model = model, StreamingEnabled = true, StoredOutputEnabled = false, InputItems = { ResponseItem.CreateUserMessageItem("stream") } }, cancellationToken))
             {
                 if (update is StreamingResponseOutputTextDeltaUpdate delta) { text.Append(delta.Delta); }

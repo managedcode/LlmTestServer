@@ -102,7 +102,7 @@ public sealed class AzureV1SdkCompatibilityTests
         await Assert.That(response.Value.GetOutputText()).IsEqualTo("blue whale");
         var chunks = new List<string>();
         options.StreamingEnabled = true;
-        await foreach (var update in client.CreateResponseStreamingAsync(options))
+        await foreach (var update in await client.CreateResponseStreamingAsync(options))
         {
             if (update is StreamingResponseOutputTextDeltaUpdate text)
             {

@@ -8,29 +8,32 @@ namespace ManagedCode.LlmTestServer.OpenAI;
 public static class OpenAiDecisionMapper
 {
     public const int MaxQuestionTextLength = 1_048_576;
+    public const int MaxQuestions = 400;
     public const int MaxChoices = 255;
     private const int _minChoices = 2;
     private const int _maxSafetyIdentifierLength = 128;
 
     public static LlmTestServerRequestValidationResult Validate(JsonElement body)
     {
+        var imageCount = 0;
         if (body.ValueKind != JsonValueKind.Object || !body.TryGetProperty("model", out var model)
             || !ValidString(model) || string.IsNullOrWhiteSpace(model.GetString())
-            || !body.TryGetProperty("input", out var input) || !OpenAiDecisionInputValidation.IsValid(input)
+            || !body.TryGetProperty("input", out var input) || !OpenAiDecisionInputValidation.IsValid(input, ref imageCount)
             || !body.TryGetProperty("questions", out var questions) || questions.ValueKind != JsonValueKind.Array)
         { return new("model, supported input and questions array are required."); }
         if (body.TryGetProperty("safety_identifier", out var safety) && safety.ValueKind != JsonValueKind.Null
             && !ValidString(safety, _maxSafetyIdentifierLength)) { return new("Invalid safety_identifier."); }
         var entries = questions.EnumerateArray().ToArray();
-        return entries.All(ValidQuestion)
+        return entries.Length is > 0 and <= MaxQuestions && entries.All(question => ValidQuestion(question, ref imageCount))
             ? new() : new("Every decision question requires type, instructions and matching choices or levels.");
     }
 
-    private static bool ValidQuestion(JsonElement question)
+    private static bool ValidQuestion(JsonElement question, ref int imageCount)
     {
         if (question.ValueKind != JsonValueKind.Object || !question.TryGetProperty("type", out var type)
             || type.ValueKind != JsonValueKind.String || !ValidOptionalString(question, "name")
-            || !question.TryGetProperty("instructions", out var instructions) || !ValidString(instructions)) { return false; }
+            || !question.TryGetProperty("instructions", out var instructions) || !(ValidString(instructions)
+                || OpenAiDecisionInputValidation.ValidParts(instructions, ref imageCount))) { return false; }
         if (type.GetString() == OpenAiDecisionTypes.Predicate) { return true; }
         var choice = type.GetString() == OpenAiDecisionTypes.Choice;
         var key = choice ? "choices" : "levels";
