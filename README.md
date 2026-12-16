@@ -9,7 +9,7 @@
 **Deterministic LLM APIs for your tests — in .NET, Python, TypeScript or any other stack.
 See exactly what your app sent and where every token went.**
 
-[llmtest.managed-code.com](https://llmtest.managed-code.com) · [Product Hunt](https://www.producthunt.com/products/llm-test-server)
+[llmtest.managed-code.com](https://llmtest.managed-code.com) · [![Product Hunt](https://img.shields.io/badge/Product%20Hunt-FF6154?style=flat-square&logo=producthunt&logoColor=white)](https://www.producthunt.com/products/llm-test-server)
 
 [![Where the tokens of a five-request conversation go: system prompt, tool schemas and history flowing into prompt-cache reads, writes, response and reasoning](docs/images/showcase-token-flow.jpg)](docs/images/showcase-token-flow.jpg)
 
